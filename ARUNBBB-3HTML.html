@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy Book and Note</title> <!-- Browser tab र Google title -->
+<meta name="description" content="Order Science notes and books online for Class 11 & 12. Fast delivery via WhatsApp.">
+<link rel="icon" href="favicon.ico" type="image/x-icon"> <!-- Website icon -->
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+.container {
+    background: #fff;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    width: 400px;
+}
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+}
+input, select {
+    width: 100%;
+    padding: 7px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 20px;
+    border: none;
+    background: #28a745;
+    color: #fff;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button:hover {
+    background: #218838;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<form id="noteForm">
+    <h2>Science Note Order Form</h2>
+
+    <label>First Name</label>
+    <input type="text" id="fname" required>
+
+    <label>Last Name</label>
+    <input type="text" id="lname" required>
+
+    <label>Email</label>
+    <input type="email" id="email" required>
+
+    <label>School Name</label>
+    <input type="text" id="sname" required>
+
+    <label>Age</label>
+    <input type="text" id="age" required>
+
+    <label>Date of Birth</label>
+    <input type="text" id="dob" required>
+
+    <label>Contact Number</label>
+    <input type="text" id="contact" required>
+
+    <!-- Gender dropdown -->
+    <label>Gender:</label>
+    <select id="gender">
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+    </select>
+
+    <!-- Hobbies dropdown -->
+    <label>Hobbies:</label>
+    <select id="hobbies">
+        <option>Music</option>
+        <option>Dancing</option>
+        <option>Gaming</option>
+        <option>Reading</option>
+    </select>
+
+    <label>Country</label>
+    <select id="country">
+        <option>Nepal</option>
+        <option>India</option>
+        <option>Bangladesh</option>
+        <option>Pakistan</option>
+        <option>Sri Lanka</option>
+        <option>Bhutan</option>
+        <option>Maldives</option>
+    </select>
+
+    <label>Class</label>
+    <select id="class" required>
+        <option value="">Select Class</option>
+        <option value="11">Class 11</option>
+        <option value="12">Class 12</option>
+    </select>
+
+    <label>Book / Practical</label>
+    <select id="book" required>
+        <option value="">Select Book</option>
+        <option value="Computer">Computer - Rs. 350</option>
+        <option value="Chemistry">Chemistry - Rs. 500</option>
+        <option value="Physics">Physics - Rs. 550</option>
+        <option value="Math">Math - Rs. 550</option>
+        <option value="Chem Practical">Chemistry Practical - Rs. 220</option>
+        <option value="Physics Practical">Physics Practical - Rs. 230</option>
+    </select>
+
+    <button type="submit">Submit & Send WhatsApp</button>
+</form>
+</div>
+
+<script>
+document.getElementById("noteForm").addEventListener("submit", async function(event){
+    event.preventDefault();
+
+    let fname = document.getElementById("fname").value;
+    let lname = document.getElementById("lname").value;
+    let email = document.getElementById("email").value;
+    let contact = document.getElementById("contact").value;
+    let clas = document.getElementById("class").value;
+    let book = document.getElementById("book").value;
+
+    try {
+        const response = await fetch('http://localhost:3000/send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contact })
+        });
+
+        const data = await response.json();
+
+        if(data.success){
+            let userOtp = prompt("Enter the OTP sent to your number:");
+            if(userOtp == data.otp){
+                alert("OTP verified! Sending order to WhatsApp...");
+
+                let prices = {
+                    "Computer": 350,
+                    "Chemistry": 500,
+                    "Physics": 550,
+                    "Math": 550,
+                    "Chem Practical": 220,
+                    "Physics Practical": 230
+                };
+                let price = prices[book] || 0;
+
+                let message =
+                    "New Science Note Order:%0A" +
+                    "------------------------- %0A" +
+                    "Name: " + fname + " " + lname + "%0A" +
+                    "Email: " + email + "%0A" +
+                    "Contact: " + contact + "%0A" +
+                    "Class: " + clas + "%0A" +
+                    "Book: " + book + "%0A" +
+                    "Price: Rs. " + price;
+
+                let phone = "9801704197";
+                window.location.href = "https://wa.me/" + phone + "?text=" + message;
+            } else {
+                alert("Incorrect OTP. Try again.");
+            }
+        }
+    } catch(err) {
+        console.error(err);
+        alert("Failed to send OTP. Please try again later.");
+    }
+});
+</script>
+
+</body>
+</html>
